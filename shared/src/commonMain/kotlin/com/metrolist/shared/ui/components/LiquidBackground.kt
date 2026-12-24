@@ -31,6 +31,7 @@ import coil3.compose.LocalPlatformContext
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.size.Precision
+import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.player.LocalPlayerTrackArtwork
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.time.Duration.Companion.milliseconds
@@ -59,8 +60,9 @@ private var globalLiquidRotationTimeMs = 0L
 private fun cacheLiquidArt(
     key: String,
     art: LayerArt,
+    maxSize: Int = 8,
 ) {
-    if (liquidArtCache.size >= 8) {
+    if (liquidArtCache.size >= maxSize) {
         val firstKey = liquidArtCache.keys.firstOrNull()
         if (firstKey != null) liquidArtCache.remove(firstKey)
     }
@@ -81,15 +83,17 @@ fun LiquidBackground(
     isPlaying: Boolean = true,
     visible: Boolean = true,
 ) {
+    val isTv = LocalIsTv.current
     val isLightTheme = MaterialTheme.colorScheme.surface.luminance() >= 0.5f
     val prepared = LocalPlayerTrackArtwork.current?.takeIf { it.url == artworkUrl }
     val context = LocalPlatformContext.current
     val request =
-        remember(artworkUrl, context) {
+        remember(artworkUrl, context, isTv) {
+            val dim = if (isTv) 128 else 256
             ImageRequest
                 .Builder(context)
                 .data(artworkUrl)
-                .size(256, 256)
+                .size(dim, dim)
                 .precision(Precision.INEXACT)
                 .build()
         }
@@ -124,7 +128,7 @@ fun LiquidBackground(
             Animatable(if (activeArt != null && previousArt != null) 0f else 1f)
         }
 
-    LaunchedEffect(artworkUrl, painterState, prepared, incomingArt) {
+    LaunchedEffect(artworkUrl, painterState, prepared, incomingArt, isTv) {
         if (artworkUrl.isNullOrBlank() || painterState is AsyncImagePainter.State.Error) {
             activeArt = null
             previousArt = null
@@ -133,12 +137,12 @@ fun LiquidBackground(
         } else if (incomingArt != null) {
             val newArt = incomingArt
             if (prepared == null) {
-                cacheLiquidArt(artworkUrl, newArt)
+                cacheLiquidArt(artworkUrl, newArt, maxSize = if (isTv) 2 else 8)
                 lastRenderedArt = newArt
             }
 
             val prev = activeArt ?: previousArt
-            if (prev != null && (prev.painter != newArt.painter || prev.image != newArt.image)) {
+            if (!isTv && prev != null && (prev.painter != newArt.painter || prev.image != newArt.image)) {
                 previousArt = prev
                 activeArt = newArt
                 crossfadeAlpha.snapTo(0f)
@@ -155,13 +159,12 @@ fun LiquidBackground(
     val rotationTimeMs = remember { mutableLongStateOf(globalLiquidRotationTimeMs) }
     val visibility = LocalVisualWorkActive.current
     val frameInterval = maxOf(50.milliseconds, LocalDecorativeAnimationInterval.current)
-    // Steps no longer wait on the frame clock, which was what paused them on Android once stopped.
     val started =
         LocalLifecycleOwner.current.lifecycle
             .currentStateAsState()
             .value
             .isAtLeast(Lifecycle.State.STARTED)
-    val rotationEnabled = animate && isPlaying && visible && started
+    val rotationEnabled = !isTv && animate && isPlaying && visible && started
     LaunchedEffect(rotationEnabled, visibility, frameInterval) {
         if (!rotationEnabled) return@LaunchedEffect
         visibility.collectLatest { shown ->

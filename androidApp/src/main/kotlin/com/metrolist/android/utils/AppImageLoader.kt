@@ -32,7 +32,7 @@ import java.util.concurrent.TimeUnit
 fun createAppImageLoader(context: Context): ImageLoader {
     val appContext = context.applicationContext
     val maxImageCacheSize = Settings.shared.maxImageCacheSize
-    val memoryCacheRatio = 0.25
+    val memoryCacheRatio = if (appContext.isAndroidTv()) 0.12 else 0.25
     val okHttpClient =
         sharedOkHttpClient
             .newBuilder()

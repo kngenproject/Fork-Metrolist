@@ -405,7 +405,7 @@ private class AndroidLiquidRenderer {
 
         if (Build.VERSION.SDK_INT >= 33 && shader?.draw(scope, activeBitmap, previousBitmap, crossfadeAlpha, rotationTimeMs) == true) return
 
-        val maxTargetDim = 128f
+        val maxTargetDim = 64f
         val aspect = width / height
         val scaledW: Int
         val scaledH: Int
@@ -417,7 +417,7 @@ private class AndroidLiquidRenderer {
             scaledH = maxTargetDim.roundToInt()
         }
 
-        val blurRadius = 20
+        val blurRadius = 12
         val saturation = 2.5f
 
         var current = cache

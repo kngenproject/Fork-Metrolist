@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.LocalIsTv
 import androidx.compose.ui.graphics.RenderEffect as ComposeRenderEffect
 
 internal actual val renderEffectBlurSupported: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -26,7 +27,7 @@ actual fun Modifier.queueVerticalBlur(
     maxRadius: Dp,
     enabled: Boolean,
 ): Modifier {
-    if (!enabled) return this
+    if (!enabled || LocalIsTv.current) return this
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         return queueVerticalBlurTiramisu(blurHeight, maxRadius)
@@ -93,7 +94,7 @@ actual fun Modifier.artworkHorizontalProgressiveBlur(
     maxRadius: Dp,
     enabled: Boolean,
 ): Modifier {
-    if (!enabled) return this
+    if (!enabled || LocalIsTv.current) return this
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         return artworkHorizontalProgressiveBlurTiramisu(
@@ -176,7 +177,7 @@ actual fun Modifier.artworkVerticalProgressiveBlur(
     maxRadius: Dp,
     enabled: Boolean,
 ): Modifier {
-    if (!enabled) return this
+    if (!enabled || LocalIsTv.current) return this
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         return artworkVerticalProgressiveBlurTiramisu(
