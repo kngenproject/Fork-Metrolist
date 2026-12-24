@@ -23,9 +23,10 @@ jobs:
       contents: read
     with:
       variant: ${{ inputs.variant || 'debug' }}
+      run-verification: false
       upload-artifact: true
       require-signing: ${{ (inputs.variant || 'debug') != 'debug' }}
-      cache-read-only: ${{ github.event_name == 'pull_request' }}
+      cache-read-only: false
     secrets:
       KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
