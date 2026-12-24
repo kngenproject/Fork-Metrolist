@@ -1,9 +1,9 @@
-name: Build Android & Google TV APK
+name: Build & Release Google TV APK
 
 on:
   push:
-    branches: [main, master]
-    tags: ['v*']
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 permissions:
@@ -59,19 +59,13 @@ jobs:
       - name: Build FOSS Release APK (Google TV / Android)
         run: ./gradlew :androidApp:assembleFossRelease --no-daemon --stacktrace
 
-      - name: Collect APK Artifacts
+      - name: Collect APK Files
         run: |
           mkdir -p release-apks
           find androidApp/build/outputs/apk -name "*.apk" -exec cp {} release-apks/ \;
           ls -lh release-apks/
 
-      - name: Upload Build Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Metrolist-GoogleTV-APK
-          path: release-apks/*.apk
-
-      - name: Publish GitHub Release on Tag
+      - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
